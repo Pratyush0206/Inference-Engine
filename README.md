@@ -28,6 +28,7 @@ To measure forward costs and check which speedups keep output exact:
 
 ```bash
 python -m experiments.probe
+python -m experiments.fast_forward
 ```
 
 ## Test on CPU
@@ -47,7 +48,7 @@ python -m venv .venv
 | Path | Purpose |
 | --- | --- |
 | `submission.py` | Judge adapter, `make_engine(context, variant)` |
-| `engine/` | Request state, model executor and baseline scheduler |
+| `engine/` | Request state, model forwards and baseline scheduler |
 | `practice/` | Replay driver, contract checks, oracle and metrics |
 | `run_practice.py` | Practice experiment command |
 | `experiments/` | T4 measurements that inform the engine design |
