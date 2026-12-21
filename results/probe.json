@@ -1,0 +1,250 @@
+{
+  "gpu": "Tesla T4",
+  "torch": "2.12.0+cu126",
+  "seed": 0,
+  "profile": {
+    "cached_tokens": 512,
+    "one_request_by_tokens": {
+      "1": {
+        "launch_ms": 34.03,
+        "total_ms": 36.22
+      },
+      "4": {
+        "launch_ms": 33.13,
+        "total_ms": 35.3
+      },
+      "16": {
+        "launch_ms": 32.55,
+        "total_ms": 34.78
+      },
+      "32": {
+        "launch_ms": 32.68,
+        "total_ms": 34.93
+      },
+      "64": {
+        "launch_ms": 45.08,
+        "total_ms": 47.27
+      },
+      "128": {
+        "launch_ms": 43.93,
+        "total_ms": 46.16
+      },
+      "256": {
+        "launch_ms": 44.66,
+        "total_ms": 47.15
+      }
+    },
+    "decode_by_batch": {
+      "1": {
+        "launch_ms": 46.29,
+        "total_ms": 48.46
+      },
+      "2": {
+        "launch_ms": 38.88,
+        "total_ms": 40.72
+      },
+      "4": {
+        "launch_ms": 39.44,
+        "total_ms": 41.31
+      },
+      "8": {
+        "launch_ms": 38.83,
+        "total_ms": 41.58
+      }
+    }
+  },
+  "exactness": {
+    "output_tokens": 24,
+    "techniques": {
+      "batched_decode": {
+        "requests": 300,
+        "exact": 290,
+        "mismatches": [
+          {
+            "prompt": 86,
+            "kind": "prose",
+            "position": 11,
+            "oracle_gap": 0.0
+          },
+          {
+            "prompt": 100,
+            "kind": "prose",
+            "position": 7,
+            "oracle_gap": 0.015625
+          },
+          {
+            "prompt": 138,
+            "kind": "prose",
+            "position": 23,
+            "oracle_gap": 0.015625
+          },
+          {
+            "prompt": 180,
+            "kind": "prose",
+            "position": 2,
+            "oracle_gap": 0.015625
+          },
+          {
+            "prompt": 186,
+            "kind": "prose",
+            "position": 15,
+            "oracle_gap": 0.0
+          },
+          {
+            "prompt": 216,
+            "kind": "prose",
+            "position": 16,
+            "oracle_gap": 0.0
+          },
+          {
+            "prompt": 223,
+            "kind": "random",
+            "position": 13,
+            "oracle_gap": 0.015625
+          },
+          {
+            "prompt": 238,
+            "kind": "prose",
+            "position": 23,
+            "oracle_gap": 0.015625
+          },
+          {
+            "prompt": 286,
+            "kind": "prose",
+            "position": 14,
+            "oracle_gap": 0.0
+          },
+          {
+            "prompt": 296,
+            "kind": "prose",
+            "position": 7,
+            "oracle_gap": 0.015625
+          }
+        ]
+      },
+      "prefix_reuse": {
+        "requests": 257,
+        "exact": 257,
+        "mismatches": []
+      },
+      "whole_prompt_prefill": {
+        "requests": 257,
+        "exact": 256,
+        "mismatches": [
+          {
+            "prompt": 100,
+            "kind": "prose",
+            "position": 7,
+            "oracle_gap": 0.015625
+          }
+        ]
+      },
+      "static_cache": {
+        "requests": 300,
+        "exact": 294,
+        "mismatches": [
+          {
+            "prompt": 9,
+            "kind": "records",
+            "position": 20,
+            "oracle_gap": 0.0
+          },
+          {
+            "prompt": 100,
+            "kind": "prose",
+            "position": 7,
+            "oracle_gap": 0.015625
+          },
+          {
+            "prompt": 126,
+            "kind": "prose",
+            "position": 21,
+            "oracle_gap": 0.03125
+          },
+          {
+            "prompt": 180,
+            "kind": "prose",
+            "position": 2,
+            "oracle_gap": 0.015625
+          },
+          {
+            "prompt": 223,
+            "kind": "random",
+            "position": 13,
+            "oracle_gap": 0.015625
+          },
+          {
+            "prompt": 286,
+            "kind": "prose",
+            "position": 14,
+            "oracle_gap": 0.0
+          }
+        ]
+      },
+      "multi_token_verify": {
+        "requests": 300,
+        "exact": 293,
+        "mismatches": [
+          {
+            "prompt": 86,
+            "kind": "prose",
+            "position": 11,
+            "oracle_gap": 0.0
+          },
+          {
+            "prompt": 100,
+            "kind": "prose",
+            "position": 7,
+            "oracle_gap": 0.015625
+          },
+          {
+            "prompt": 138,
+            "kind": "prose",
+            "position": 23,
+            "oracle_gap": 0.015625
+          },
+          {
+            "prompt": 180,
+            "kind": "prose",
+            "position": 2,
+            "oracle_gap": 0.015625
+          },
+          {
+            "prompt": 186,
+            "kind": "prose",
+            "position": 15,
+            "oracle_gap": 0.0
+          },
+          {
+            "prompt": 216,
+            "kind": "prose",
+            "position": 16,
+            "oracle_gap": 0.0
+          },
+          {
+            "prompt": 286,
+            "kind": "prose",
+            "position": 14,
+            "oracle_gap": 0.0
+          }
+        ]
+      }
+    },
+    "prefix_reuse_bitwise": {
+      "checked": 257,
+      "identical_logits": 257
+    },
+    "oracle_gaps": {
+      "positions": 7200,
+      "exact_ties": 17,
+      "at_or_below": {
+        "0.0156": 18,
+        "0.0313": 106,
+        "0.0625": 183,
+        "0.125": 314,
+        "0.25": 620,
+        "0.5": 1160
+      }
+    }
+  }
+}
