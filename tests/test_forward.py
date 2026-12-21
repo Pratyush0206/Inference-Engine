@@ -8,24 +8,47 @@ import torch
 from conftest import VOCAB
 
 from engine.executor import CHUNK_TOKENS, Executor
-from engine.forward import GraphForward, LeanForward
+from engine.forward import GraphForward, LeanForward, SegmentedForward
 from engine.state import RequestState
 
 
-class ReplayByRerunning(GraphForward):
-    """CPU stand-in for CUDA graphs: a replay runs the recorded body again."""
+class RerunOnReplay:
+    """CPU stand-in for CUDA graphs: a replay runs the recorded body again.
+
+    Like a real graph, it writes its results into the tensors returned at recording.
+    """
 
     def _record(self, body):
-        return SimpleNamespace(replay=body)
+        outputs = body()
+
+        def replay():
+            for kept, new in zip(outputs or (), body() or ()):
+                kept.copy_(new)
+
+        return SimpleNamespace(replay=replay), outputs
+
+
+class ReplayByRerunning(RerunOnReplay, GraphForward):
+    pass
+
+
+class SegmentsByRerunning(RerunOnReplay, SegmentedForward):
+    pass
 
 
 @pytest.mark.parametrize("length", [1, 2, 127, 128, 129, 300, 768])
-@pytest.mark.parametrize("kind", ["lean", "graph"])
+@pytest.mark.parametrize("kind", ["lean", "graph", "segmented"])
 def test_logits_and_cache_are_bit_identical(context, length, kind):
     rng = random.Random(length)
     prompt = [rng.randrange(VOCAB) for _ in range(length)]
     lean = LeanForward(context.target)
-    forward = lean if kind == "lean" else ReplayByRerunning(lean)
+    if kind == "lean":
+        forward = lean
+    elif kind == "graph":
+        forward = ReplayByRerunning(lean)
+    else:
+        forward = SegmentsByRerunning(lean)
+        forward.prepare_all()
     reference, state = Executor(context.target, "cpu"), RequestState("x", 0, prompt, 8)
     cache, start = lean.new_cache(), 0
 

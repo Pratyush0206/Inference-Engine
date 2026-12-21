@@ -48,9 +48,9 @@ def build_engine(context, variant: str):
     return BaselineEngine(context) if variant == "baseline" else make_engine(context, variant)
 
 
-def run_trial(context, variant: str, fixture: list[dict]) -> tuple[dict, list[dict]]:
+def run_trial(make, fixture: list[dict]) -> tuple[dict, list[dict]]:
     """One measured replay with fresh engine state; returns its record and decisions."""
-    engine = build_engine(context, variant)
+    engine = make()
     gc.collect()  # release the previous engine's cache before resetting the peak
     torch.cuda.reset_peak_memory_stats()
     trial = replay(engine, fixture)
@@ -98,7 +98,7 @@ def main() -> None:
         for variant in args.variants:
             print(f"{workload} / {variant}", flush=True)
             replay(build_engine(context, variant), WARMUP)
-            runs = [run_trial(context, variant, fixture) for _ in range(args.trials)]
+            runs = [run_trial(lambda: build_engine(context, variant), fixture) for _ in range(args.trials)]
             trials = [record for record, _ in runs]
             if runs[0][1]:
                 decisions[f"{workload}/{variant}/trial 1"] = runs[0][1]

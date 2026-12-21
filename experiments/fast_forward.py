@@ -16,9 +16,9 @@ import torch
 from transformers import DynamicCache
 
 from engine.executor import CHUNK_TOKENS, Executor, lowest_argmax
-from engine.forward import MAX_CACHED, GraphForward, LeanForward
+from engine.forward import GraphForward, LeanForward, SegmentedForward
 from engine.state import RequestState
-from experiments.probe import MAX_PROMPT, OUTPUT_TOKENS, build_prompts
+from experiments.probe import OUTPUT_TOKENS, build_prompts
 
 ROOT = Path(__file__).resolve().parents[1]
 EDGE_LENGTHS = (1, 2, 127, 128, 129, 256, 257, 640, 767, 768)
@@ -88,49 +88,23 @@ def compare(target, device: str, forwards: dict, prompts: list[dict]) -> dict:
     return {name: vars(result) for name, result in results.items()}
 
 
-class GraphWithLeanFallback:
-    """Graphs for decodes and full chunks; the lean forward for odd-sized chunks."""
-
-    def __init__(self, lean: LeanForward, graph: GraphForward):
-        self.lean, self.graph = lean, graph
-        self.new_cache = lean.new_cache
-
-    def run(self, tokens: list[int], cache: torch.Tensor, start: int) -> torch.Tensor:
-        ready = (start, len(tokens)) in self.graph.graphs
-        return (self.graph if ready else self.lean).run(tokens, cache, start)
-
-
 def used_mib() -> float:
     """Whole-GPU usage; graph storage is not visible to PyTorch's allocator."""
     free, total = torch.cuda.mem_get_info()
     return (total - free) / 2**20
 
 
-def record_graphs(lean: LeanForward) -> tuple[GraphForward, dict]:
-    """Record every full prefill chunk and every decode length, measuring the cost."""
-    warm = lean.new_cache()
-    for start, count in ((0, CHUNK_TOKENS), (CHUNK_TOKENS, CHUNK_TOKENS), (256, 1)):
-        lean.run([17] * count, warm, start)  # load kernels before recording
-    graph = GraphForward(lean)
-    shapes = [(start, CHUNK_TOKENS) for start in range(0, MAX_PROMPT, CHUNK_TOKENS)]
-    shapes += [(cached, 1) for cached in range(1, MAX_CACHED)]
-    memory, started, error = used_mib(), time.perf_counter(), None
-    for index, shape in enumerate(shapes, start=1):
-        try:
-            graph.prepare(*shape)
-        except RuntimeError as failure:  # includes out-of-memory
-            error = f"{type(failure).__name__} at {shape}: {str(failure)[:300]}"
-            break
-        if index % 100 == 0:
-            print(f"recorded {index}/{len(shapes)}, {used_mib() - memory:.0f} MiB", flush=True)
-    cost = {
-        "recorded": len(graph.graphs),
-        "requested": len(shapes),
+def record(forward) -> dict:
+    """Record a forward's graphs and report what that costs."""
+    memory, reserved, started = used_mib(), torch.cuda.memory_reserved(), time.perf_counter()
+    forward.prepare_all()
+    torch.cuda.synchronize()
+    return {
+        "graphs": forward.graph_count,
         "seconds": round(time.perf_counter() - started, 1),
-        "mib": round(used_mib() - memory),
-        "error": error,
+        "gpu_mib": round(used_mib() - memory),
+        "of_which_pytorch_mib": round((torch.cuda.memory_reserved() - reserved) / 2**20),
     }
-    return graph, cost
 
 
 def measure(call, repeats: int, reset=lambda: None) -> dict:
@@ -196,9 +170,9 @@ def main() -> None:
         args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
     lean = LeanForward(context.target)
-    graph, result["graph_recording"] = record_graphs(lean)
-    print(result["graph_recording"], flush=True)
-    forwards = {"lean": lean, "graph": GraphWithLeanFallback(lean, graph)}
+    forwards = {"lean": lean, "segmented": SegmentedForward(lean), "full": GraphForward(lean)}
+    result["recording"] = {name: record(forwards[name]) for name in ("segmented", "full")}
+    print(json.dumps(result["recording"], indent=2), flush=True)
     save()
 
     result["timings"] = timings(context.target, context.device, forwards)

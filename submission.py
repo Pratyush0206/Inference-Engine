@@ -6,8 +6,8 @@ if TYPE_CHECKING:
     from transformers import Qwen2ForCausalLM
 
 
-from engine.forward import GraphForward, LeanForward
-from engine.optimized import ABLATION, OPTIMIZED, OptimizedEngine
+from engine.forward import GraphForward, LeanForward, SegmentedForward
+from engine.optimized import ABLATION, OPTIMIZED, EngineConfig, OptimizedEngine
 
 
 class Request(TypedDict):
@@ -30,23 +30,23 @@ class Context(Protocol):
 
 def make_engine(context: Context, variant: Literal["optimized", "ablation"]) -> Engine:
     """Return a fresh engine. Only weights and recorded graphs outlive it."""
-    config = {"optimized": OPTIMIZED, "ablation": ABLATION}[variant]
-    forward = _forward(context.target, config.use_graphs)
-    return OptimizedEngine(forward, context.max_active, config)
+    return build_engine(context, {"optimized": OPTIMIZED, "ablation": ABLATION}[variant])
+
+
+def build_engine(context: Context, config: EngineConfig) -> OptimizedEngine:
+    return OptimizedEngine(_forward(context.target, config.graphs), context.max_active, config)
 
 
 _forwards: dict = {}
 
 
-def _forward(target, use_graphs: bool):
-    """Build each forward once per process; recording graphs takes about 30 s."""
+def _forward(target, graphs: str):
+    """Build each forward once per process; recording full graphs takes about 30 s."""
     if _forwards.get("target") is not target:
         _forwards.clear()
-        _forwards.update(target=target, lean=LeanForward(target))
-    if not use_graphs:
-        return _forwards["lean"]
-    if "graph" not in _forwards:
-        graph = GraphForward(_forwards["lean"])
-        graph.prepare_all()
-        _forwards["graph"] = graph
-    return _forwards["graph"]
+        _forwards.update(target=target, none=LeanForward(target))
+    if graphs not in _forwards:
+        kind = {"full": GraphForward, "segmented": SegmentedForward}[graphs]
+        _forwards[graphs] = kind(_forwards["none"])
+        _forwards[graphs].prepare_all()
+    return _forwards[graphs]
