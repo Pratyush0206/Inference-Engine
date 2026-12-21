@@ -1,0 +1,10 @@
+# Private: never publish
+INTERVIEW_GUIDE.md
+PROJECT_BIBLE.md
+
+# Generated / local
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+traces/
