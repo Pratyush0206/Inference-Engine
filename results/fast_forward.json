@@ -1,0 +1,115 @@
+{
+  "gpu": "Tesla T4",
+  "torch": "2.12.0+cu126",
+  "graph_recording": {
+    "recorded": 837,
+    "requested": 837,
+    "seconds": 30.5,
+    "mib": 9720,
+    "error": null
+  },
+  "timings": {
+    "1 tokens after 128": {
+      "reference": {
+        "median_ms": 35.1,
+        "p95_ms": 41.95
+      },
+      "lean": {
+        "median_ms": 28.7,
+        "p95_ms": 30.52
+      },
+      "graph": {
+        "median_ms": 18.12,
+        "p95_ms": 18.15
+      }
+    },
+    "1 tokens after 512": {
+      "reference": {
+        "median_ms": 34.39,
+        "p95_ms": 36.68
+      },
+      "lean": {
+        "median_ms": 29.14,
+        "p95_ms": 40.1
+      },
+      "graph": {
+        "median_ms": 20.19,
+        "p95_ms": 20.21
+      }
+    },
+    "1 tokens after 800": {
+      "reference": {
+        "median_ms": 34.77,
+        "p95_ms": 37.65
+      },
+      "lean": {
+        "median_ms": 29.18,
+        "p95_ms": 34.76
+      },
+      "graph": {
+        "median_ms": 21.89,
+        "p95_ms": 21.97
+      }
+    },
+    "128 tokens after 0": {
+      "reference": {
+        "median_ms": 39.67,
+        "p95_ms": 66.96
+      },
+      "lean": {
+        "median_ms": 41.17,
+        "p95_ms": 45.74
+      },
+      "graph": {
+        "median_ms": 29.94,
+        "p95_ms": 30.07
+      }
+    },
+    "128 tokens after 128": {
+      "reference": {
+        "median_ms": 33.27,
+        "p95_ms": 35.71
+      },
+      "lean": {
+        "median_ms": 27.96,
+        "p95_ms": 29.94
+      },
+      "graph": {
+        "median_ms": 27.69,
+        "p95_ms": 27.81
+      }
+    },
+    "128 tokens after 640": {
+      "reference": {
+        "median_ms": 33.55,
+        "p95_ms": 37.23
+      },
+      "lean": {
+        "median_ms": 30.17,
+        "p95_ms": 30.57
+      },
+      "graph": {
+        "median_ms": 30.0,
+        "p95_ms": 30.1
+      }
+    }
+  },
+  "comparison": {
+    "lean": {
+      "steps": 1680,
+      "identical": 1680,
+      "token_errors": 0,
+      "caches": 70,
+      "identical_caches": 70,
+      "first_difference": null
+    },
+    "graph": {
+      "steps": 1680,
+      "identical": 1680,
+      "token_errors": 0,
+      "caches": 70,
+      "identical_caches": 70,
+      "first_difference": null
+    }
+  }
+}
