@@ -24,6 +24,12 @@ python run_practice.py
 
 `notebooks/colab_run.ipynb` runs the same steps.
 
+To measure forward costs and check which speedups keep output exact:
+
+```bash
+python -m experiments.probe
+```
+
 ## Test on CPU
 
 Tests use a tiny random Qwen2 model, so no weights are downloaded. With Python
@@ -44,6 +50,7 @@ python -m venv .venv
 | `engine/` | Request state, model executor and baseline scheduler |
 | `practice/` | Replay driver, contract checks, oracle and metrics |
 | `run_practice.py` | Practice experiment command |
+| `experiments/` | T4 measurements that inform the engine design |
 | `benchmark/`, `public-workloads.json`, `adapter-canary.json` | Supplied with the participant kit |
 | `public-inputs.json` | Output of `benchmark/prepare_inputs.py` |
 | `tests/` | CPU tests |
