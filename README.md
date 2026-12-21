@@ -34,10 +34,12 @@ decisions to `results/decisions.json`:
 python run_practice.py
 ```
 
-`notebooks/colab_run.ipynb` runs the same steps. Other experiments:
+`notebooks/colab_run.ipynb` runs these on Colab: set `TASK` to `engine` for the command
+above. Other experiments:
 
 | Command | Purpose |
 | --- | --- |
+| `python -m experiments.stress` | Check edge-case workloads for exactness, guards and the deadline (T4) |
 | `python -m experiments.suite` | Estimate the score on random judge-style workloads (T4) |
 | `python -m experiments.suite --designs segmented full --out results/designs.json` | Compare the submitted graphs with one full graph per cache length (T4) |
 | `python -m experiments.fast_forward` | Check and time the fast forwards (T4) |
