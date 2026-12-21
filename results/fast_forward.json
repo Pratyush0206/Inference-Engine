@@ -1,96 +1,127 @@
 {
   "gpu": "Tesla T4",
   "torch": "2.12.0+cu126",
-  "graph_recording": {
-    "recorded": 837,
-    "requested": 837,
-    "seconds": 30.5,
-    "mib": 9720,
-    "error": null
+  "recording": {
+    "segmented": {
+      "graphs": 58,
+      "seconds": 1.0,
+      "gpu_mib": 112,
+      "of_which_pytorch_mib": 70
+    },
+    "full": {
+      "graphs": 837,
+      "seconds": 33.7,
+      "gpu_mib": 9700,
+      "of_which_pytorch_mib": 52
+    }
   },
   "timings": {
     "1 tokens after 128": {
       "reference": {
-        "median_ms": 35.1,
-        "p95_ms": 41.95
+        "median_ms": 38.44,
+        "p95_ms": 40.9
       },
       "lean": {
-        "median_ms": 28.7,
-        "p95_ms": 30.52
+        "median_ms": 44.4,
+        "p95_ms": 55.83
       },
-      "graph": {
-        "median_ms": 18.12,
-        "p95_ms": 18.15
+      "segmented": {
+        "median_ms": 19.4,
+        "p95_ms": 26.13
+      },
+      "full": {
+        "median_ms": 18.45,
+        "p95_ms": 18.59
       }
     },
     "1 tokens after 512": {
       "reference": {
-        "median_ms": 34.39,
-        "p95_ms": 36.68
+        "median_ms": 39.93,
+        "p95_ms": 60.28
       },
       "lean": {
-        "median_ms": 29.14,
-        "p95_ms": 40.1
+        "median_ms": 32.83,
+        "p95_ms": 34.34
       },
-      "graph": {
-        "median_ms": 20.19,
-        "p95_ms": 20.21
+      "segmented": {
+        "median_ms": 20.61,
+        "p95_ms": 20.97
+      },
+      "full": {
+        "median_ms": 20.54,
+        "p95_ms": 20.7
       }
     },
     "1 tokens after 800": {
       "reference": {
-        "median_ms": 34.77,
-        "p95_ms": 37.65
+        "median_ms": 38.24,
+        "p95_ms": 43.41
       },
       "lean": {
-        "median_ms": 29.18,
-        "p95_ms": 34.76
+        "median_ms": 31.83,
+        "p95_ms": 33.97
       },
-      "graph": {
-        "median_ms": 21.89,
-        "p95_ms": 21.97
+      "segmented": {
+        "median_ms": 22.33,
+        "p95_ms": 22.63
+      },
+      "full": {
+        "median_ms": 22.26,
+        "p95_ms": 22.39
       }
     },
     "128 tokens after 0": {
       "reference": {
-        "median_ms": 39.67,
-        "p95_ms": 66.96
+        "median_ms": 44.49,
+        "p95_ms": 48.26
       },
       "lean": {
-        "median_ms": 41.17,
-        "p95_ms": 45.74
+        "median_ms": 36.52,
+        "p95_ms": 50.69
       },
-      "graph": {
-        "median_ms": 29.94,
-        "p95_ms": 30.07
+      "segmented": {
+        "median_ms": 31.07,
+        "p95_ms": 31.44
+      },
+      "full": {
+        "median_ms": 30.72,
+        "p95_ms": 30.93
       }
     },
     "128 tokens after 128": {
       "reference": {
-        "median_ms": 33.27,
-        "p95_ms": 35.71
+        "median_ms": 37.74,
+        "p95_ms": 56.9
       },
       "lean": {
-        "median_ms": 27.96,
-        "p95_ms": 29.94
+        "median_ms": 30.21,
+        "p95_ms": 32.88
       },
-      "graph": {
-        "median_ms": 27.69,
-        "p95_ms": 27.81
+      "segmented": {
+        "median_ms": 28.42,
+        "p95_ms": 28.9
+      },
+      "full": {
+        "median_ms": 28.29,
+        "p95_ms": 28.38
       }
     },
     "128 tokens after 640": {
       "reference": {
-        "median_ms": 33.55,
-        "p95_ms": 37.23
+        "median_ms": 36.84,
+        "p95_ms": 41.71
       },
       "lean": {
-        "median_ms": 30.17,
-        "p95_ms": 30.57
+        "median_ms": 31.14,
+        "p95_ms": 36.04
       },
-      "graph": {
-        "median_ms": 30.0,
-        "p95_ms": 30.1
+      "segmented": {
+        "median_ms": 30.76,
+        "p95_ms": 31.08
+      },
+      "full": {
+        "median_ms": 30.85,
+        "p95_ms": 31.14
       }
     }
   },
@@ -103,7 +134,15 @@
       "identical_caches": 70,
       "first_difference": null
     },
-    "graph": {
+    "segmented": {
+      "steps": 1680,
+      "identical": 1680,
+      "token_errors": 0,
+      "caches": 70,
+      "identical_caches": 70,
+      "first_difference": null
+    },
+    "full": {
       "steps": 1680,
       "identical": 1680,
       "token_errors": 0,

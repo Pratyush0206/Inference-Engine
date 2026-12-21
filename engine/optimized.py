@@ -15,7 +15,7 @@ from engine.state import RequestState
 
 @dataclass(frozen=True)
 class EngineConfig:
-    graphs: str = "full"  # "full", "segmented" or "none"; the ablation uses "none"
+    graphs: str = "segmented"  # or "full" or "none"; the ablation uses "none"
     reuse_prefixes: bool = True
     # Chosen with experiments/simulate.py; nearby values score about the same.
     gap_target_ms: float = 100.0
