@@ -39,6 +39,7 @@ above. Other experiments:
 
 | Command | Purpose |
 | --- | --- |
+| `python -m experiments.fresh burst` | Run one workload in a fresh process, as in judging, and check the official canary (T4) |
 | `python -m experiments.stress` | Check edge-case workloads for exactness, guards and the deadline (T4) |
 | `python -m experiments.suite` | Estimate the score on random judge-style workloads (T4) |
 | `python -m experiments.suite --designs segmented full --out results/designs.json` | Compare the submitted graphs with one full graph per cache length (T4) |
@@ -67,6 +68,6 @@ python -m venv .venv
 | `practice/` | Replay driver, contract checks, oracle, metrics and random workloads |
 | `run_practice.py` | Practice experiment command |
 | `experiments/` | T4 measurements and scheduler simulation |
-| `benchmark/`, `public-workloads.json`, `adapter-canary.json` | Supplied with the participant kit |
+| `benchmark/`, `public-workloads.json`, `adapter-canary.json`, `public-oracle.json` | Supplied by the organisers |
 | `public-inputs.json` | Output of `benchmark/prepare_inputs.py` |
 | `tests/` | CPU tests |
