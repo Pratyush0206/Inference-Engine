@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-
-from transformers import DynamicCache
+from typing import Any
 
 
 @dataclass
@@ -15,7 +14,8 @@ class RequestState:
     output_tokens: int
     prefilled: int = 0  # prompt tokens already in the KV cache
     committed: list[int] = field(default_factory=list)
-    cache: DynamicCache = field(default_factory=DynamicCache)
+    cache: Any = None  # created by the engine: a DynamicCache or one tensor
+    last_commit_ms: float = 0.0  # used by the optimized scheduler
 
     @classmethod
     def from_request(cls, request: dict) -> RequestState:

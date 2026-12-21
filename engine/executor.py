@@ -8,6 +8,7 @@ two methods are the bit-exact baseline that faster paths are compared against.
 from __future__ import annotations
 
 import torch
+from transformers import DynamicCache
 
 from engine.state import RequestState
 
@@ -35,6 +36,8 @@ class Executor:
 
     def _forward(self, state: RequestState, token_ids: list[int]) -> torch.Tensor:
         """Append token_ids to the request's cache; return last-position logits."""
+        if state.cache is None:
+            state.cache = DynamicCache()
         with torch.inference_mode():
             output = self.target(
                 input_ids=torch.tensor([token_ids], device=self.device),

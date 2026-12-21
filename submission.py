@@ -6,6 +6,10 @@ if TYPE_CHECKING:
     from transformers import Qwen2ForCausalLM
 
 
+from engine.forward import GraphForward, LeanForward
+from engine.optimized import ABLATION, OPTIMIZED, OptimizedEngine
+
+
 class Request(TypedDict):
     request_id: str
     arrival_ms: float
@@ -25,5 +29,24 @@ class Context(Protocol):
 
 
 def make_engine(context: Context, variant: Literal["optimized", "ablation"]) -> Engine:
-    """Use context.target, context.device, context.eos_id and context.max_active."""
-    raise NotImplementedError("Implement the optimized and ablation variants.")
+    """Return a fresh engine. Only weights and recorded graphs outlive it."""
+    config = {"optimized": OPTIMIZED, "ablation": ABLATION}[variant]
+    forward = _forward(context.target, config.use_graphs)
+    return OptimizedEngine(forward, context.max_active, config)
+
+
+_forwards: dict = {}
+
+
+def _forward(target, use_graphs: bool):
+    """Build each forward once per process; recording graphs takes about 30 s."""
+    if _forwards.get("target") is not target:
+        _forwards.clear()
+        _forwards.update(target=target, lean=LeanForward(target))
+    if not use_graphs:
+        return _forwards["lean"]
+    if "graph" not in _forwards:
+        graph = GraphForward(_forwards["lean"])
+        graph.prepare_all()
+        _forwards["graph"] = graph
+    return _forwards["graph"]

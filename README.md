@@ -4,8 +4,19 @@ A single-GPU serving engine for Qwen2.5-1.5B (FP16) on a Colab T4. It aims to
 reduce time to first token and streaming stalls while keeping output identical
 to greedy decoding.
 
-**Status:** the baseline engine, oracle and practice harness are implemented.
-The `optimized` and `ablation` variants are not implemented yet.
+## How it works
+
+`make_engine` in `submission.py` returns an engine that runs one forward per step:
+
+1. **Fast exact forwards** (`engine/forward.py`). CUDA graphs are recorded for each
+   exact cache length and replayed with one launch. There is no padding or batching,
+   because changing tensor shapes can flip near-tied tokens in FP16.
+2. **Gap-aware scheduling** (`engine/scheduler.py`). Prefill uses the time that running
+   streams can spare. When requests are queued, streams close to finishing go first.
+3. **Prefix reuse** (`engine/prefix.py`). Prompt chunks already computed in the same
+   replay are copied instead of recomputed.
+
+The `ablation` variant is the same engine with CUDA graphs turned off.
 
 ## Run on a Colab T4
 
@@ -13,23 +24,23 @@ Select **Runtime → Change runtime type → T4 GPU**, then from the repository 
 
 ```bash
 python benchmark/setup_t4.py
-python run_practice.py --variants baseline --out results/baseline.json
 ```
 
-Once all variants exist, this command will reproduce `results/practice.json`:
+This command reproduces `results/practice.json`, and writes the engine's scheduling
+decisions to `results/decisions.json`:
 
 ```bash
 python run_practice.py
 ```
 
-`notebooks/colab_run.ipynb` runs the same steps.
+`notebooks/colab_run.ipynb` runs the same steps. Other experiments:
 
-To measure forward costs and check which speedups keep output exact:
-
-```bash
-python -m experiments.probe
-python -m experiments.fast_forward
-```
+| Command | Purpose |
+| --- | --- |
+| `python -m experiments.suite` | Estimate the score on random judge-style workloads (T4) |
+| `python -m experiments.fast_forward` | Check and time the fast forwards (T4) |
+| `python -m experiments.probe` | Test which speedups keep output exact (T4) |
+| `python -m experiments.simulate` | Compare scheduler settings on simulated time (CPU) |
 
 ## Test on CPU
 
@@ -48,10 +59,10 @@ python -m venv .venv
 | Path | Purpose |
 | --- | --- |
 | `submission.py` | Judge adapter, `make_engine(context, variant)` |
-| `engine/` | Request state, model forwards and baseline scheduler |
-| `practice/` | Replay driver, contract checks, oracle and metrics |
+| `engine/` | Baseline and optimized engines, forwards, scheduler and prefix cache |
+| `practice/` | Replay driver, contract checks, oracle, metrics and random workloads |
 | `run_practice.py` | Practice experiment command |
-| `experiments/` | T4 measurements that inform the engine design |
+| `experiments/` | T4 measurements and scheduler simulation |
 | `benchmark/`, `public-workloads.json`, `adapter-canary.json` | Supplied with the participant kit |
 | `public-inputs.json` | Output of `benchmark/prepare_inputs.py` |
 | `tests/` | CPU tests |
