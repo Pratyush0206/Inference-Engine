@@ -48,13 +48,14 @@ def build_engine(context, variant: str):
     return BaselineEngine(context) if variant == "baseline" else make_engine(context, variant)
 
 
-def run_trial(context, variant: str, fixture: list[dict]) -> dict:
-    """One measured replay with fresh engine state."""
+def run_trial(context, variant: str, fixture: list[dict]) -> tuple[dict, list[dict]]:
+    """One measured replay with fresh engine state; returns its record and decisions."""
     engine = build_engine(context, variant)
     gc.collect()  # release the previous engine's cache before resetting the peak
     torch.cuda.reset_peak_memory_stats()
     trial = replay(engine, fixture)
-    return {"peak_allocated_mib": torch.cuda.max_memory_allocated() / 2**20, **asdict(trial)}
+    record = {"peak_allocated_mib": torch.cuda.max_memory_allocated() / 2**20, **asdict(trial)}
+    return record, getattr(engine, "trace", [])
 
 
 def report(context, name: str, fixture: list[dict], expected: dict, record: dict) -> None:
@@ -89,6 +90,7 @@ def main() -> None:
         },
         "workloads": {},
     }
+    decisions = {}
     for workload in WORKLOADS:
         fixture = fixtures[workload]
         expected = oracle_outputs(context.target, context.device, fixture)
@@ -96,7 +98,10 @@ def main() -> None:
         for variant in args.variants:
             print(f"{workload} / {variant}", flush=True)
             replay(build_engine(context, variant), WARMUP)
-            trials = [run_trial(context, variant, fixture) for _ in range(args.trials)]
+            runs = [run_trial(context, variant, fixture) for _ in range(args.trials)]
+            trials = [record for record, _ in runs]
+            if runs[0][1]:
+                decisions[f"{workload}/{variant}/trial 1"] = runs[0][1]
             for index, record in enumerate(trials, start=1):
                 report(context, f"trial {index}", fixture, expected, record)
             results["workloads"][workload][variant] = {"trials": trials}
@@ -104,6 +109,10 @@ def main() -> None:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {args.out}")
+    if decisions:
+        trace_path = args.out.with_name("decisions.json")
+        trace_path.write_text(json.dumps(decisions, indent=1) + "\n", encoding="utf-8")
+        print(f"Wrote {trace_path}")
 
 
 if __name__ == "__main__":

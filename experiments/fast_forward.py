@@ -154,7 +154,7 @@ def timings(target, device: str, forwards: dict, repeats: int = 30) -> dict:
     result = {}
     for cached, count in ((128, 1), (512, 1), (800, 1), (0, 128), (128, 128), (640, 128)):
         tokens = [17] * count
-        state = RequestState("time", 0, [17] * cached, OUTPUT_TOKENS)
+        state = RequestState("time", 0, [17] * cached, OUTPUT_TOKENS, cache=DynamicCache())
         while state.in_prefill:
             reference.prefill_chunk(state)
         caches = {name: forward.new_cache() for name, forward in forwards.items()}

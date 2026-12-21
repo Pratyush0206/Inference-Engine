@@ -12,7 +12,11 @@ from __future__ import annotations
 import torch
 import torch.nn.functional as F
 
-MAX_CACHED = 768 + 64  # longest prompt plus longest output
+from engine.executor import CHUNK_TOKENS
+
+MAX_PROMPT = 768
+MAX_CACHED = MAX_PROMPT + 64  # longest prompt plus longest output
+RESERVE_MIB = 1200  # left free for request caches and working memory
 
 
 def repeat_heads(x: torch.Tensor, repeats: int) -> torch.Tensor:
@@ -198,13 +202,40 @@ class GraphForward:
 
             self.graphs[start, count] = self._record(body)
 
-    def run(self, token_ids: list[int], cache: torch.Tensor, start: int) -> torch.Tensor:
-        """Same contract as LeanForward.run, for a prepared shape.
+    def prepare_all(self) -> None:
+        """Record full prefill chunks and every decode length, while memory lasts.
 
-        The returned logits are overwritten by the next replay.
+        Decode lengths are recorded in an evenly spread order, so if memory runs
+        short every request still finds graphs for most of its steps.
+        """
+        warm = self.lean.new_cache()
+        for start, count in ((0, CHUNK_TOKENS), (CHUNK_TOKENS, CHUNK_TOKENS), (256, 1)):
+            self.lean.run([0] * count, warm, start)  # load kernels before recording
+        shapes = [(start, CHUNK_TOKENS) for start in range(0, MAX_PROMPT, CHUNK_TOKENS)]
+        stride = 8
+        for offset in range(stride):
+            shapes += [(cached, 1) for cached in range(offset or stride, self.lean.max_cached, stride)]
+        for shape in shapes:
+            if self._free_mib() < RESERVE_MIB:
+                break
+            self.prepare(*shape)
+
+    @staticmethod
+    def _free_mib() -> float:
+        return torch.cuda.mem_get_info()[0] / 2**20
+
+    def new_cache(self) -> torch.Tensor:
+        return self.lean.new_cache()
+
+    def run(self, token_ids: list[int], cache: torch.Tensor, start: int) -> torch.Tensor:
+        """Same contract as LeanForward.run, which handles shapes with no graph.
+
+        Logits from a graph are overwritten by the next replay.
         """
         count = len(token_ids)
-        graph = self.graphs[start, count]
+        graph = self.graphs.get((start, count))
+        if graph is None:
+            return self.lean.run(token_ids, cache, start)
         with torch.inference_mode():
             if count == 1:
                 self.inputs[1].fill_(token_ids[0])
