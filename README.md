@@ -8,8 +8,9 @@ to greedy decoding.
 
 `make_engine` in `submission.py` returns an engine that runs one forward per step:
 
-1. **Fast exact forwards** (`engine/forward.py`). CUDA graphs are recorded for each
-   exact cache length and replayed with one launch. There is no padding or batching,
+1. **Fast exact forwards** (`engine/forward.py`). Only attention depends on the
+   cache length, so everything between attentions is recorded once as CUDA graphs
+   (58 in total) and replayed at every length. There is no padding or batching,
    because changing tensor shapes can flip near-tied tokens in FP16.
 2. **Gap-aware scheduling** (`engine/scheduler.py`). Prefill uses the time that running
    streams can spare. When requests are queued, streams close to finishing go first.
@@ -38,6 +39,7 @@ python run_practice.py
 | Command | Purpose |
 | --- | --- |
 | `python -m experiments.suite` | Estimate the score on random judge-style workloads (T4) |
+| `python -m experiments.suite --designs segmented full --out results/designs.json` | Compare the submitted graphs with one full graph per cache length (T4) |
 | `python -m experiments.fast_forward` | Check and time the fast forwards (T4) |
 | `python -m experiments.probe` | Test which speedups keep output exact (T4) |
 | `python -m experiments.simulate` | Compare scheduler settings on simulated time (CPU) |

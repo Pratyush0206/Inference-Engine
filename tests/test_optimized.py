@@ -6,7 +6,7 @@ import random
 import pytest
 import torch
 from conftest import VOCAB
-from test_forward import ReplayByRerunning
+from test_forward import ReplayByRerunning, SegmentsByRerunning
 
 import submission
 from engine.forward import LeanForward
@@ -23,9 +23,8 @@ CONTENT = random_ids(VOCAB)
 
 @pytest.fixture
 def adapter(context, monkeypatch):
-    """submission.make_engine with stand-in graphs and plenty of memory."""
-    monkeypatch.setattr(submission, "GraphForward", ReplayByRerunning)
-    monkeypatch.setattr(ReplayByRerunning, "_free_mib", staticmethod(lambda: 1e6))
+    """submission.make_engine with stand-in graphs."""
+    monkeypatch.setattr(submission, "SegmentedForward", SegmentsByRerunning)
     submission._forwards.clear()
     yield lambda variant: submission.make_engine(context, variant)
     submission._forwards.clear()
