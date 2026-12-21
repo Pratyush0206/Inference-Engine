@@ -73,6 +73,23 @@ def test_repeated_prompts_skip_prefill_and_stay_exact(context, adapter):
     assert reused == {"first": 0, "repeat": 300, "near": 256, "longer": 256}
 
 
+def test_prefill_cost_includes_the_gpus_work(context):
+    """A chunk whose logits nobody reads must still be waited for."""
+    calls = []
+
+    class Recorded(LeanForward):
+        def run(self, tokens, cache, start):
+            calls.append(len(tokens))
+            return super().run(tokens, cache, start)
+
+        def wait(self):
+            calls.append("wait")
+
+    fixture = [dict(request_id="a", arrival_ms=0, prompt_ids=[1] * 300, output_tokens=1)]
+    replay(OptimizedEngine(Recorded(context.target), 8, ABLATION), fixture)
+    assert calls == [128, "wait", 128, "wait", 44]
+
+
 def test_engines_share_no_prompt_state(adapter):
     fixture = [dict(request_id="a", arrival_ms=0, prompt_ids=[1] * 200, output_tokens=2)]
     first, second = adapter("optimized"), adapter("optimized")
@@ -107,7 +124,7 @@ def test_warmup_leaves_no_trace_of_its_prompts(adapter):
 
 def test_ablation_changes_exactly_one_setting():
     optimized, ablation = dataclasses.asdict(OPTIMIZED), dataclasses.asdict(ABLATION)
-    assert [k for k in optimized if optimized[k] != ablation[k]] == ["use_graphs"]
+    assert [k for k in optimized if optimized[k] != ablation[k]] == ["graphs"]
 
 
 # --- Scheduler rules ---------------------------------------------------------

@@ -15,7 +15,7 @@ from engine.state import RequestState
 
 @dataclass(frozen=True)
 class EngineConfig:
-    use_graphs: bool = True  # the mechanism the ablation turns off
+    graphs: str = "full"  # "full", "segmented" or "none"; the ablation uses "none"
     reuse_prefixes: bool = True
     # Chosen with experiments/simulate.py; nearby values score about the same.
     gap_target_ms: float = 100.0
@@ -23,7 +23,7 @@ class EngineConfig:
 
 
 OPTIMIZED = EngineConfig()
-ABLATION = EngineConfig(use_graphs=False)
+ABLATION = EngineConfig(graphs="none")
 
 
 def host_ms() -> float:
@@ -102,6 +102,10 @@ class OptimizedEngine:
             if self.prefixes:
                 self.prefixes.store_first_token(state, token)
             self._commit(state, token, emit)
+        else:
+            # Nothing reads this chunk's logits, so wait for the GPU here. Otherwise
+            # its cost would be missed now and charged to the next forward.
+            self.forward.wait()
         return 0
 
     def _decode(self, state: RequestState, emit) -> None:

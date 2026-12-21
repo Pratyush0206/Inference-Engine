@@ -57,11 +57,14 @@ class ReferenceCosts:
 class FastCosts:
     """Replaces the fast forwards; medians from results/fast_forward.json."""
 
-    def __init__(self, clock: SimulatedClock, use_graphs: bool):
-        self.clock, self.use_graphs, self.logits = clock, use_graphs, torch.zeros(1)
+    def __init__(self, clock: SimulatedClock, graphs: str):
+        self.clock, self.use_graphs, self.logits = clock, graphs != "none", torch.zeros(1)
 
     def new_cache(self) -> torch.Tensor:
         return torch.zeros(1, 1, 1, 832, 1)
+
+    def wait(self) -> None:
+        pass  # simulated work is already included in the clock
 
     def run(self, token_ids: list[int], cache: torch.Tensor, start: int) -> torch.Tensor:
         if len(token_ids) > 1:
@@ -79,7 +82,7 @@ def simulate(fixture: list[dict], config: EngineConfig | None) -> dict:
         engine = BaselineEngine(SimpleNamespace(target=None, device="cpu", max_active=8))
         engine.executor = ReferenceCosts(clock)
     else:
-        engine = OptimizedEngine(FastCosts(clock, config.use_graphs), 8, config, clock.now)
+        engine = OptimizedEngine(FastCosts(clock, config.graphs), 8, config, clock.now)
     trial = replay(engine, fixture, clock)
     return summarize(trial, fixture, trial.token_ids)
 
