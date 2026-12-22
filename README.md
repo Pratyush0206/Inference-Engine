@@ -40,6 +40,7 @@ above. Other experiments:
 | Command | Purpose |
 | --- | --- |
 | `python -m experiments.fresh burst` | Run one workload in a fresh process, as in judging, and check the official canary (T4) |
+| `python -m experiments.proof` | Measure the effect of single design choices (T4); `--simulate` runs on CPU |
 | `python -m experiments.stress` | Check edge-case workloads for exactness, guards and the deadline (T4) |
 | `python -m experiments.suite` | Estimate the score on random judge-style workloads (T4) |
 | `python -m experiments.suite --designs segmented full --out results/designs.json` | Compare the submitted graphs with one full graph per cache length (T4) |
