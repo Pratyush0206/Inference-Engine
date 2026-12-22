@@ -1,0 +1,47 @@
+{
+  "gpu": "Tesla T4",
+  "init_s": 1.48,
+  "warmup_s": 0.39,
+  "within_limits": true,
+  "trials": [
+    {
+      "exact_fraction": 1.0,
+      "p95_ttft_ms": 3227.6460309999584,
+      "p95_worst_gap_ms": null,
+      "makespan_ms": 6218.157262999966
+    },
+    {
+      "exact_fraction": 1.0,
+      "p95_ttft_ms": 3070.580118999951,
+      "p95_worst_gap_ms": null,
+      "makespan_ms": 6207.9618739999205
+    },
+    {
+      "exact_fraction": 1.0,
+      "p95_ttft_ms": 3103.597878999958,
+      "p95_worst_gap_ms": null,
+      "makespan_ms": 6220.417139000006
+    }
+  ],
+  "canary": {
+    "expected": [
+      16,
+      13,
+      220,
+      16
+    ],
+    "oracle": [
+      16,
+      13,
+      220,
+      16
+    ],
+    "optimized": [
+      16,
+      13,
+      220,
+      16
+    ],
+    "passed": true
+  }
+}
