@@ -1,6 +1,8 @@
 # Private: never publish
 INTERVIEW_GUIDE.md
 PROJECT_BIBLE.md
+REPORT_NOTES.md
+report_overleaf.zip
 
 # Generated / local
 .venv/
