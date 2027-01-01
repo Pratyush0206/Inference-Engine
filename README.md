@@ -114,8 +114,8 @@ Practice workloads, medians of three trials. The **ablation** is the same engine
 
 - Gains are smallest with few requests and no repeated text, because there is nothing to reorder or reuse.
 - The queue rule helps the slowest requests at the cost of some in the middle. One Burst
-  request, b5, waits 2.4 s instead of the baseline's 2.2 s.
-- Colab timings vary. The baseline's Burst wait ranged from 8.1 s to 9.2 s across sessions. A full repeat ten days
+  request, b5, waited 2.4 s instead of the baseline's 2.2 s, though not in the repeat run below.
+- Colab timings vary. The baseline's Burst wait ranged from 7.7 s to 9.2 s across sessions. A full repeat ten days
   later was exact again, with smaller gains: 2.6x on Burst and 2.8x on Pressure
   ([`results/practice_rerun.json`](results/practice_rerun.json)).
 - It is built for one model on one GPU, with up to eight active requests.
