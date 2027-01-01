@@ -151,6 +151,7 @@ python -m venv .venv
 
 | Path | Purpose |
 | --- | --- |
+| `report.pdf` | The project report |
 | `submission.py` | Judge entry point: `make_engine(context, variant)` |
 | `engine/` | Baseline and optimized engines, forwards, scheduler and prefix cache |
 | `run_practice.py` | The practice experiment |
